@@ -1,0 +1,756 @@
+import {
+  Body,
+  Container,
+  Head,
+  Html,
+  Preview,
+  Section,
+  Text,
+  Font,
+} from "@react-email/components";
+import * as React from "react";
+import { num, pct, bp, direction, dateline, issueNumber } from "@/lib/utils/format";
+import { bySection, type IssueData } from "@/lib/email/load-issue";
+
+/**
+ * The Tape — daily issue template.
+ *
+ * Designed to render correctly in:
+ *   - Gmail web/mobile
+ *   - Apple Mail / iOS Mail
+ *   - Outlook (the new one and 2019+)
+ *   - The /issue/[date] web permalink
+ *
+ * Email-safe constraints:
+ *   - Tables for layout (not flex/grid)
+ *   - All styles inline via React Email's `style` props
+ *   - No JS, no @import beyond <link> in <Head>
+ *   - Web fonts gracefully degrade to system mono
+ */
+
+const COLORS = {
+  ink: "#1a1612",
+  paper: "#f4f0e6",
+  rule: "#1a1612",
+  muted: "#6b6357",
+  red: "#a01b1b",
+  green: "#0d5c2e",
+  dot: "rgba(26,22,18,0.15)",
+};
+
+const FONTS = {
+  display: "'Old Standard TT', Georgia, serif",
+  body: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace",
+};
+
+interface Props {
+  data: IssueData;
+  tier: "free" | "paid";
+}
+
+// ── Small primitives ─────────────────────────────────────────
+
+function ColorPct({ value, suffix = "" }: { value: number | null | undefined; suffix?: string }) {
+  const dir = direction(value);
+  const color = dir === "up" ? COLORS.green : dir === "dn" ? COLORS.red : COLORS.ink;
+  return (
+    <span style={{ color, fontVariantNumeric: "tabular-nums" }}>
+      {pct(value)}
+      {suffix}
+    </span>
+  );
+}
+
+function ColorBp({ value }: { value: number | null | undefined }) {
+  const dir = direction(value);
+  const color = dir === "up" ? COLORS.green : dir === "dn" ? COLORS.red : COLORS.ink;
+  return <span style={{ color, fontVariantNumeric: "tabular-nums" }}>{bp(value)}</span>;
+}
+
+function SectionHead({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <table width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: "collapse" }}>
+      <tbody>
+        <tr>
+          <td style={{ borderBottom: `2px solid ${COLORS.ink}`, paddingBottom: 4 }}>
+            <table width="100%" cellPadding={0} cellSpacing={0}>
+              <tbody>
+                <tr>
+                  <td
+                    style={{
+                      fontFamily: FONTS.display,
+                      fontSize: 22,
+                      fontWeight: 700,
+                      letterSpacing: "0.01em",
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    {title}
+                  </td>
+                  {sub && (
+                    <td
+                      style={{
+                        textAlign: "right",
+                        fontSize: 10,
+                        color: COLORS.muted,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.1em",
+                      }}
+                    >
+                      {sub}
+                    </td>
+                  )}
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function Ornament() {
+  return (
+    <div
+      style={{
+        textAlign: "center",
+        fontFamily: FONTS.display,
+        fontSize: 14,
+        color: COLORS.muted,
+        margin: "8px 0",
+        letterSpacing: "0.5em",
+      }}
+    >
+      · · ·
+    </div>
+  );
+}
+
+const thStyle: React.CSSProperties = {
+  textAlign: "right",
+  fontWeight: 500,
+  fontSize: 10,
+  textTransform: "uppercase",
+  letterSpacing: "0.06em",
+  color: COLORS.muted,
+  padding: "4px 8px 4px 0",
+  borderBottom: `1px solid ${COLORS.ink}`,
+};
+const thFirst: React.CSSProperties = { ...thStyle, textAlign: "left", paddingLeft: 0 };
+
+const tdStyle: React.CSSProperties = {
+  textAlign: "right",
+  padding: "3px 8px 3px 0",
+  borderBottom: `1px dotted ${COLORS.dot}`,
+  fontSize: 12,
+  fontVariantNumeric: "tabular-nums",
+};
+const tdFirst: React.CSSProperties = {
+  ...tdStyle,
+  textAlign: "left",
+  paddingLeft: 0,
+  fontWeight: 500,
+};
+
+// ── The template ─────────────────────────────────────────────
+
+export function TapeIssue({ data, tier }: Props) {
+  const { issue, prices } = data;
+  const indices = bySection(data, "equity_index", "us");
+  const sectors = bySection(data, "sector", "spx");
+  const treasuryCurve = bySection(data, "treasury", "curve");
+  const fxMajor = bySection(data, "fx", "major");
+  const fxEm = bySection(data, "fx", "em");
+  const commodities = bySection(data, "commodity");
+  const crypto = bySection(data, "crypto", "major");
+
+  const preview =
+    issue.lead_headline ?? `The Tape · close of ${dateline(issue.trade_date)}`;
+
+  return (
+    <Html>
+      <Head>
+        <Font
+          fontFamily="Old Standard TT"
+          fallbackFontFamily="Georgia"
+          webFont={{
+            url: "https://fonts.gstatic.com/s/oldstandardtt/v20/MwQubh3o1vLImiwAVvYawgcf2eVurVC5RHdCZg.woff2",
+            format: "woff2",
+          }}
+          fontWeight={700}
+          fontStyle="normal"
+        />
+        <Font
+          fontFamily="JetBrains Mono"
+          fallbackFontFamily="monospace"
+          webFont={{
+            url: "https://fonts.gstatic.com/s/jetbrainsmono/v18/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPVmUsaaDhw.woff2",
+            format: "woff2",
+          }}
+          fontWeight={400}
+          fontStyle="normal"
+        />
+      </Head>
+      <Preview>{preview}</Preview>
+
+      <Body
+        style={{
+          backgroundColor: COLORS.paper,
+          color: COLORS.ink,
+          fontFamily: FONTS.body,
+          fontSize: 13,
+          lineHeight: 1.4,
+          margin: 0,
+          padding: 0,
+        }}
+      >
+        <Container
+          style={{
+            maxWidth: 720,
+            margin: "0 auto",
+            padding: "32px 24px 60px",
+            backgroundColor: COLORS.paper,
+          }}
+        >
+          {/* MASTHEAD */}
+          <Section
+            style={{
+              borderTop: `4px double ${COLORS.ink}`,
+              borderBottom: `4px double ${COLORS.ink}`,
+              padding: "18px 0 14px",
+              textAlign: "center",
+              marginBottom: 24,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: FONTS.display,
+                fontSize: 48,
+                fontWeight: 700,
+                lineHeight: 1,
+                margin: "0 0 6px 0",
+              }}
+            >
+              The Tape
+            </Text>
+            <Text
+              style={{
+                fontFamily: FONTS.display,
+                fontStyle: "italic",
+                fontSize: 13,
+                color: COLORS.muted,
+                margin: 0,
+              }}
+            >
+              A daily ledger of the world's prices &amp; what moved them
+            </Text>
+            <Text
+              style={{
+                fontSize: 10,
+                letterSpacing: "0.25em",
+                textTransform: "uppercase",
+                marginTop: 10,
+                paddingTop: 8,
+                borderTop: `1px solid ${COLORS.ink}`,
+                display: "inline-block",
+                paddingLeft: 20,
+                paddingRight: 20,
+              }}
+            >
+              No. {issueNumber(issue.trade_date)} · For the close of {dateline(issue.trade_date)}
+            </Text>
+          </Section>
+
+          {/* INDEX STRIP */}
+          <table
+            width="100%"
+            cellPadding={0}
+            cellSpacing={0}
+            style={{
+              borderTop: `1px solid ${COLORS.ink}`,
+              borderBottom: `1px solid ${COLORS.ink}`,
+              marginBottom: 24,
+            }}
+          >
+            <tbody>
+              <tr>
+                {["SPX", "IXIC", "DJI", "RUT", "DGS10", "VIX"].map((sym, i) => {
+                  const p = prices.get(sym);
+                  const inst = data.instruments.get(sym);
+                  if (!p || !inst) return <td key={sym} />;
+                  const isYield = inst.asset_class === "treasury";
+                  return (
+                    <td
+                      key={sym}
+                      style={{
+                        textAlign: "center",
+                        padding: "10px 6px",
+                        borderRight:
+                          i < 5 ? `1px dotted rgba(26,22,18,0.3)` : "none",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 9,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.1em",
+                          color: COLORS.muted,
+                          marginBottom: 4,
+                        }}
+                      >
+                        {inst.display_name}
+                      </div>
+                      <div
+                        style={{
+                          fontFamily: FONTS.display,
+                          fontSize: 16,
+                          fontWeight: 700,
+                          lineHeight: 1,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {isYield ? `${num(p.close, 2)}%` : num(p.close, 2)}
+                      </div>
+                      <div style={{ fontSize: 10, marginTop: 4 }}>
+                        {isYield ? <ColorBp value={p.change_pct} /> : <ColorPct value={p.change_pct} />}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            </tbody>
+          </table>
+
+          {/* LEAD */}
+          {issue.lead_headline && (
+            <Section
+              style={{
+                textAlign: "center",
+                margin: "24px 0",
+                padding: "16px 0",
+                borderTop: `1px solid ${COLORS.ink}`,
+                borderBottom: `1px solid ${COLORS.ink}`,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 10,
+                  letterSpacing: "0.25em",
+                  textTransform: "uppercase",
+                  color: COLORS.muted,
+                  marginBottom: 8,
+                  margin: "0 0 8px 0",
+                }}
+              >
+                {issue.lead_kicker ?? "— The Close —"}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: FONTS.display,
+                  fontSize: 26,
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  margin: 0,
+                }}
+              >
+                {issue.lead_headline}
+              </Text>
+              {issue.lead_deck && (
+                <Text
+                  style={{
+                    fontFamily: FONTS.display,
+                    fontStyle: "italic",
+                    fontSize: 14,
+                    color: COLORS.muted,
+                    marginTop: 8,
+                    margin: "8px 0 0 0",
+                  }}
+                >
+                  {issue.lead_deck}
+                </Text>
+              )}
+            </Section>
+          )}
+
+          {/* US EQUITIES */}
+          <Section style={{ marginBottom: 32 }}>
+            <SectionHead title="U.S. Equities" sub="Close · NYSE / Nasdaq" />
+            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th style={thFirst}>Index</th>
+                  <th style={thStyle}>Last</th>
+                  <th style={thStyle}>Chg</th>
+                  <th style={thStyle}>%</th>
+                  <th style={thStyle}>YTD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {indices.map(({ instrument, price }) => (
+                  <tr key={instrument.symbol}>
+                    <td style={tdFirst}>{instrument.display_name}</td>
+                    <td style={tdStyle}>{num(price?.close, 2)}</td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_abs} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct_ytd} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <Ornament />
+
+            <SectionHead title="Sectors" sub="S&P 500" />
+            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th style={thFirst}>Sector</th>
+                  <th style={thStyle}>Day</th>
+                  <th style={thStyle}>Week</th>
+                  <th style={thStyle}>YTD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sectors.map(({ instrument, price }) => (
+                  <tr key={instrument.symbol}>
+                    <td style={tdFirst}>{instrument.display_name}</td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct_5d} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct_ytd} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+
+          {/* RATES */}
+          <Section style={{ marginBottom: 32 }}>
+            <SectionHead title="Rates &amp; Credit" sub="Treasuries · Curve" />
+            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th style={thFirst}>Tenor</th>
+                  <th style={thStyle}>Yield</th>
+                  <th style={thStyle}>1D bp</th>
+                  <th style={thStyle}>1W bp</th>
+                  <th style={thStyle}>YTD bp</th>
+                </tr>
+              </thead>
+              <tbody>
+                {treasuryCurve.map(({ instrument, price }) => (
+                  <tr key={instrument.symbol}>
+                    <td style={tdFirst}>{instrument.display_name}</td>
+                    <td style={tdStyle}>{num(price?.close, 2)}</td>
+                    <td style={tdStyle}>
+                      <ColorBp value={price?.change_pct} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorBp value={price?.change_pct_5d} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorBp value={price?.change_pct_ytd} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+
+          {/* FX & COMMODITIES */}
+          <Section style={{ marginBottom: 32 }}>
+            <SectionHead title="Currencies &amp; Commodities" sub="Spot" />
+            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th style={thFirst}>FX</th>
+                  <th style={thStyle}>Last</th>
+                  <th style={thStyle}>%</th>
+                  <th style={thStyle}>YTD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...fxMajor, ...fxEm].map(({ instrument, price }) => (
+                  <tr key={instrument.symbol}>
+                    <td style={tdFirst}>{instrument.display_name}</td>
+                    <td style={tdStyle}>{num(price?.close, 4)}</td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct_ytd} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <Ornament />
+
+            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th style={thFirst}>Commodity</th>
+                  <th style={thStyle}>Last</th>
+                  <th style={thStyle}>%</th>
+                  <th style={thStyle}>YTD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {commodities.map(({ instrument, price }) => (
+                  <tr key={instrument.symbol}>
+                    <td style={tdFirst}>{instrument.display_name}</td>
+                    <td style={tdStyle}>{num(price?.close, 2)}</td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct_ytd} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+
+          {/* CRYPTO */}
+          <Section style={{ marginBottom: 32 }}>
+            <SectionHead title="Digital Assets" sub="24h close · UTC" />
+            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+              <thead>
+                <tr>
+                  <th style={thFirst}>Asset</th>
+                  <th style={thStyle}>Last</th>
+                  <th style={thStyle}>24h %</th>
+                  <th style={thStyle}>YTD</th>
+                </tr>
+              </thead>
+              <tbody>
+                {crypto.map(({ instrument, price }) => (
+                  <tr key={instrument.symbol}>
+                    <td style={tdFirst}>{instrument.display_name}</td>
+                    <td style={tdStyle}>
+                      ${num(price?.close, price && price.close > 100 ? 0 : 2)}
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct} />
+                    </td>
+                    <td style={tdStyle}>
+                      <ColorPct value={price?.change_pct_ytd} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Section>
+
+          {/* PAID-TIER GATE */}
+          {tier === "free" && (
+            <Section
+              style={{
+                textAlign: "center",
+                padding: "24px 16px",
+                margin: "32px 0",
+                border: `1px solid ${COLORS.ink}`,
+                backgroundColor: "rgba(26,22,18,0.03)",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: FONTS.display,
+                  fontStyle: "italic",
+                  fontSize: 14,
+                  color: COLORS.muted,
+                  margin: "0 0 8px 0",
+                }}
+              >
+                For the full edition —
+              </Text>
+              <Text
+                style={{
+                  fontFamily: FONTS.display,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  margin: "0 0 12px 0",
+                }}
+              >
+                Earnings, the week ahead, and unusual options
+              </Text>
+              <a
+                href={`${process.env.NEXT_PUBLIC_SITE_URL}/subscribe?tier=paid`}
+                style={{
+                  display: "inline-block",
+                  padding: "8px 20px",
+                  border: `2px solid ${COLORS.ink}`,
+                  color: COLORS.ink,
+                  textDecoration: "none",
+                  fontFamily: FONTS.body,
+                  fontSize: 11,
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase",
+                  fontWeight: 600,
+                }}
+              >
+                Upgrade — $10/month
+              </a>
+            </Section>
+          )}
+
+          {/* PAID SECTIONS */}
+          {tier === "paid" && (
+            <>
+              {/* EARNINGS */}
+              {data.earnings.length > 0 && (
+                <Section style={{ marginBottom: 32 }}>
+                  <SectionHead title="Earnings" sub="After the bell" />
+                  <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+                    <thead>
+                      <tr>
+                        <th style={thFirst}>Co.</th>
+                        <th style={thStyle}>EPS A</th>
+                        <th style={thStyle}>EPS E</th>
+                        <th style={thStyle}>Rev</th>
+                        <th style={thStyle}>AH</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.earnings.map((e) => (
+                        <tr key={e.id}>
+                          <td style={{ ...tdFirst, fontWeight: 700 }}>{e.symbol}</td>
+                          <td style={tdStyle}>{num(e.eps_actual, 2)}</td>
+                          <td style={tdStyle}>{num(e.eps_estimate, 2)}</td>
+                          <td style={tdStyle}>
+                            {e.revenue_actual ? `${(e.revenue_actual / 1e9).toFixed(1)}B` : "—"}
+                          </td>
+                          <td style={tdStyle}>
+                            <ColorPct value={e.after_hours_pct} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </Section>
+              )}
+
+              {/* UNUSUAL OPTIONS */}
+              {data.unusualOptions.length > 0 && (
+                <Section style={{ marginBottom: 32 }}>
+                  <SectionHead title="Unusual Activity" sub="Options · Vol vs OI" />
+                  <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+                    <thead>
+                      <tr>
+                        <th style={thFirst}>Underlying</th>
+                        <th style={thStyle}>Contract</th>
+                        <th style={thStyle}>Vol/OI</th>
+                        <th style={thStyle}>Prem $M</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.unusualOptions.map((o) => (
+                        <tr key={o.id}>
+                          <td style={{ ...tdFirst, fontWeight: 700 }}>
+                            {o.underlying}{" "}
+                            <span
+                              style={{
+                                fontSize: 9,
+                                padding: "1px 5px",
+                                border: `1px solid ${COLORS.ink}`,
+                                textTransform: "uppercase",
+                                marginLeft: 4,
+                                backgroundColor:
+                                  o.contract_type === "call" ? COLORS.ink : COLORS.paper,
+                                color: o.contract_type === "call" ? COLORS.paper : COLORS.ink,
+                              }}
+                            >
+                              {o.contract_type}
+                            </span>
+                          </td>
+                          <td style={tdStyle}>
+                            ${num(o.strike, 0)} · {o.expiry.slice(5)}
+                          </td>
+                          <td style={tdStyle}>{num(o.vol_oi_ratio, 1)}×</td>
+                          <td style={tdStyle}>
+                            {o.premium_usd ? num(o.premium_usd / 1e6, 1) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </Section>
+              )}
+            </>
+          )}
+
+          {/* FOOTER */}
+          <Section
+            style={{
+              marginTop: 48,
+              paddingTop: 16,
+              borderTop: `4px double ${COLORS.ink}`,
+              textAlign: "center",
+              fontSize: 10,
+              color: COLORS.muted,
+              letterSpacing: "0.05em",
+              lineHeight: 1.6,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: FONTS.display,
+                fontStyle: "italic",
+                fontSize: 12,
+                color: COLORS.ink,
+                margin: "0 0 8px 0",
+              }}
+            >
+              — The Tape —
+            </Text>
+            <Text style={{ margin: 0, fontSize: 10, color: COLORS.muted }}>
+              Compiled at half-past four · Delivered at five o'clock Eastern
+              <br />
+              Sources: exchange settle, FRED, ICE, CoinGecko, Polygon
+              <br />
+              Nothing herein is investment advice
+            </Text>
+            <Text style={{ marginTop: 16, fontSize: 10, color: COLORS.muted, margin: "16px 0 0 0" }}>
+              <a
+                href={`${process.env.NEXT_PUBLIC_SITE_URL}/issue/${issue.trade_date}`}
+                style={{ color: COLORS.muted, textDecoration: "underline" }}
+              >
+                VIEW ONLINE
+              </a>
+              {"   ·   "}
+              <a
+                href={`${process.env.NEXT_PUBLIC_SITE_URL}/archive`}
+                style={{ color: COLORS.muted, textDecoration: "underline" }}
+              >
+                ARCHIVE
+              </a>
+              {"   ·   "}
+              <a
+                href={`${process.env.NEXT_PUBLIC_SITE_URL}/unsubscribe?token={{UNSUB_TOKEN}}`}
+                style={{ color: COLORS.muted, textDecoration: "underline" }}
+              >
+                UNSUBSCRIBE
+              </a>
+            </Text>
+          </Section>
+        </Container>
+      </Body>
+    </Html>
+  );
+}
+
+export default TapeIssue;

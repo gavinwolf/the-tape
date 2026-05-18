@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/ingest",
+      "schedule": "30 8 * * 1-6"
+    },
+    {
+      "path": "/api/cron/render",
+      "schedule": "45 8 * * 1-6"
+    },
+    {
+      "path": "/api/cron/send",
+      "schedule": "0 9 * * 1-6"
+    }
+  ]
+}
