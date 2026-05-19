@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { createServiceClient } from "@/lib/db/client";
+import { createPublicServerClient } from "@/lib/db/client";
 import { dateline } from "@/lib/utils/format";
 
 export const revalidate = 3600;
 
 export default async function ArchivePage() {
-  const db = createServiceClient();
+  const db = createPublicServerClient();
   const { data: issues } = await db
     .from("issues")
     .select("trade_date, lead_headline, lead_deck")
@@ -26,7 +26,6 @@ export default async function ArchivePage() {
       >
         <h1
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontSize: 48,
             fontWeight: 700,
             lineHeight: 1,
@@ -36,7 +35,6 @@ export default async function ArchivePage() {
         </h1>
         <p
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontStyle: "italic",
             fontSize: 13,
             color: "var(--muted)",
@@ -53,7 +51,7 @@ export default async function ArchivePage() {
             key={iss.trade_date}
             style={{
               padding: "16px 0",
-              borderBottom: "1px dotted rgba(26,22,18,0.2)",
+              borderBottom: "1px dotted var(--dot)",
             }}
           >
             <div
@@ -69,7 +67,6 @@ export default async function ArchivePage() {
             </div>
             <h2
               style={{
-                fontFamily: "'Old Standard TT', serif",
                 fontSize: 18,
                 fontWeight: 700,
                 lineHeight: 1.3,
@@ -85,7 +82,6 @@ export default async function ArchivePage() {
             {iss.lead_deck && (
               <p
                 style={{
-                  fontFamily: "'Old Standard TT', serif",
                   fontStyle: "italic",
                   fontSize: 13,
                   color: "var(--muted)",

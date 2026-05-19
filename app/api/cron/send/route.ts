@@ -19,7 +19,7 @@ const RATE_LIMIT_PER_SEC = 10; // Resend default
  * batches them, and sends via Resend. Each batch is one API call.
  *
  * Personalization: we substitute {{UNSUB_TOKEN}} per recipient. For
- * paid-tier subscribers, we send the paid HTML; otherwise the free.
+ * All subscribers receive the same full issue HTML.
  *
  * Idempotency: we write a row to send_log per (issue, subscriber).
  * If the cron retries, we skip subscribers already logged.
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     const batch = pending.slice(i, i + BATCH_SIZE);
 
     const payloads = batch.map((s) => {
-      const html = (s.plan === "paid" ? issue.html_paid : issue.html_free) ?? "";
+      const html = issue.html_free ?? "";
       // Personalize: swap in unsubscribe token
       const personalized = html.replace(/{{UNSUB_TOKEN}}/g, s.unsubscribe_token);
       return {

@@ -7,6 +7,7 @@ import type {
   EarningsRow,
   EconRelease,
   UnusualOption,
+  NewsStory,
 } from "@/lib/db/types";
 
 export interface IssueData {
@@ -18,6 +19,7 @@ export interface IssueData {
   upcomingEarnings: EarningsRow[];
   econReleases: EconRelease[];
   unusualOptions: UnusualOption[];
+  newsStories: NewsStory[];
 }
 
 /**
@@ -35,7 +37,7 @@ export async function loadIssue(tradeDate: string): Promise<IssueData | null> {
 
   if (!issue) return null;
 
-  const [pricesRes, instrumentsRes, breadthRes, earningsRes, econRes, optionsRes] =
+  const [pricesRes, instrumentsRes, breadthRes, earningsRes, econRes, optionsRes, newsRes] =
     await Promise.all([
       db.from("prices").select("*").eq("trade_date", tradeDate).returns<Price[]>(),
       db.from("instruments").select("*").eq("is_active", true).returns<Instrument[]>(),
@@ -61,6 +63,13 @@ export async function loadIssue(tradeDate: string): Promise<IssueData | null> {
         .order("sort_rank", { ascending: true })
         .limit(8)
         .returns<UnusualOption[]>(),
+      db
+        .from("news_stories")
+        .select("*")
+        .eq("trade_date", tradeDate)
+        .order("sort_rank", { ascending: true })
+        .limit(5)
+        .returns<NewsStory[]>(),
     ]);
 
   const { data: upcomingEarnings } = await db
@@ -87,6 +96,7 @@ export async function loadIssue(tradeDate: string): Promise<IssueData | null> {
     upcomingEarnings: upcomingEarnings ?? [],
     econReleases: econRes.data ?? [],
     unusualOptions: optionsRes.data ?? [],
+    newsStories: newsRes.data ?? [],
   };
 }
 

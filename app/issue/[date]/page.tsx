@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { createServiceClient } from "@/lib/db/client";
+import { createPublicServerClient } from "@/lib/db/client";
 import type { Issue } from "@/lib/db/types";
 
 export const revalidate = 3600;
@@ -12,11 +12,10 @@ interface Params {
  * Public permalink: /issue/2026-05-15
  *
  * We serve the already-rendered html_free from the issues row.
- * Paid tier still requires a logged-in session for the full edition;
- * the free tier with an upgrade CTA renders to anyone.
+ * Serves the rendered issue HTML from the issues row.
  */
 export default async function IssuePage({ params }: Params) {
-  const db = createServiceClient();
+  const db = createPublicServerClient();
   const { data: issue } = await db
     .from("issues")
     .select("html_free, status, trade_date")
@@ -40,7 +39,7 @@ export default async function IssuePage({ params }: Params) {
 }
 
 export async function generateMetadata({ params }: Params) {
-  const db = createServiceClient();
+  const db = createPublicServerClient();
   const { data: issue } = await db
     .from("issues")
     .select("lead_headline, lead_deck, trade_date")

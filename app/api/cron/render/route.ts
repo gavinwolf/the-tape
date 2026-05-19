@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
  *
  *   1. Generate the lead headline (one Claude call)
  *   2. Load the issue's data bundle
- *   3. Render both free and paid HTML versions
- *   4. Stash both in the issues row
+ *   3. Render the issue HTML
+ *   4. Stash in the issues row
  *   5. Mark status = 'ready' so the send cron picks it up
  */
 export async function GET(req: NextRequest) {
@@ -49,16 +49,15 @@ export async function GET(req: NextRequest) {
     if (!data) throw new Error("Issue not found after lead generation");
 
     // 3. Render
-    const htmlFree = await render(TapeIssue({ data, tier: "free" }));
-    const htmlPaid = await render(TapeIssue({ data, tier: "paid" }));
+    const html = await render(TapeIssue({ data }));
 
     // 4. Persist
     await db
       .from("issues")
       .update({
         status: "ready",
-        html_free: htmlFree,
-        html_paid: htmlPaid,
+        html_free: html,
+        html_paid: null,
         rendered_at: new Date().toISOString(),
       })
       .eq("trade_date", tradeDate);
@@ -66,8 +65,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       trade_date: tradeDate,
       lead: lead.headline,
-      bytes_free: htmlFree.length,
-      bytes_paid: htmlPaid.length,
+      bytes: html.length,
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

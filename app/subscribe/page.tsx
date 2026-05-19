@@ -12,7 +12,7 @@ export default function SubscribePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
 
-  async function handleFreeSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setResult(null);
@@ -22,36 +22,20 @@ export default function SubscribePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const json = await res.json();
-      if (json.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
         setResult(
           json.status === "already_subscribed"
             ? "You're already on the list."
-            : "Check your inbox to confirm."
+            : "You're subscribed. The next issue arrives at 5am Eastern."
         );
       } else {
-        setResult(json.error ?? "Something went wrong.");
+        setResult(json.error ?? `Something went wrong (${res.status}).`);
       }
     } catch {
       setResult("Network error. Try again.");
     }
     setLoading(false);
-  }
-
-  async function handlePaidCheckout(interval: "monthly" | "annual") {
-    if (!email) return setResult("Enter your email first.");
-    setLoading(true);
-    const res = await fetch("/api/stripe/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, interval }),
-    });
-    const json = await res.json();
-    if (json.url) window.location.href = json.url;
-    else {
-      setResult(json.error ?? "Checkout failed.");
-      setLoading(false);
-    }
   }
 
   return (
@@ -60,7 +44,6 @@ export default function SubscribePage() {
         maxWidth: 560,
         margin: "0 auto",
         padding: "60px 32px",
-        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
       }}
     >
       <header
@@ -74,7 +57,6 @@ export default function SubscribePage() {
       >
         <h1
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontSize: 48,
             fontWeight: 700,
           }}
@@ -83,14 +65,13 @@ export default function SubscribePage() {
         </h1>
         <p
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontStyle: "italic",
             fontSize: 13,
             color: "var(--muted)",
             marginTop: 6,
           }}
         >
-          Delivered every weekday at 5am Eastern.
+          Free. Delivered every weekday at 5am Eastern.
         </p>
       </header>
 
@@ -99,17 +80,11 @@ export default function SubscribePage() {
           You're confirmed. The next issue arrives at 5am Eastern.
         </Banner>
       )}
-      {status === "paid" && (
-        <Banner kind="success">
-          Welcome to the full edition. Earnings, the week ahead, and unusual
-          options arrive in your next issue.
-        </Banner>
-      )}
       {status === "invalid" && (
         <Banner kind="error">That link is invalid or has expired.</Banner>
       )}
 
-      <form onSubmit={handleFreeSubmit} style={{ marginBottom: 40 }}>
+      <form onSubmit={handleSubmit} style={{ marginBottom: 40 }}>
         <label
           style={{
             display: "block",
@@ -140,31 +115,9 @@ export default function SubscribePage() {
           }}
         />
 
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button
-            type="submit"
-            disabled={loading}
-            style={btn(true)}
-          >
-            {loading ? "..." : "Subscribe Free"}
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePaidCheckout("monthly")}
-            disabled={loading}
-            style={btn(false)}
-          >
-            Upgrade · $10/mo
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePaidCheckout("annual")}
-            disabled={loading}
-            style={btn(false)}
-          >
-            Annual · $99
-          </button>
-        </div>
+        <button type="submit" disabled={loading} style={btn()}>
+          {loading ? "..." : "Subscribe"}
+        </button>
       </form>
 
       {result && <Banner kind="info">{result}</Banner>}
@@ -174,12 +127,11 @@ export default function SubscribePage() {
           marginTop: 48,
           padding: 24,
           border: "1px solid var(--ink)",
-          background: "rgba(26,22,18,0.03)",
+          background: "var(--wash)",
         }}
       >
         <h3
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontSize: 16,
             fontWeight: 700,
             marginBottom: 12,
@@ -201,28 +153,26 @@ export default function SubscribePage() {
           <li>· FX majors and EM crosses, DXY</li>
           <li>· Energy, metals, grains</li>
           <li>· Crypto majors, ETF flows, perp funding</li>
-          <li style={{ color: "var(--muted)", marginTop: 8 }}>
-            Paid tier adds:
-          </li>
           <li>· After-the-bell earnings, EPS A vs E, revenue, AH price</li>
           <li>· Week-ahead economic calendar with consensus &amp; importance</li>
           <li>· Unusual options activity ranked by Vol/OI</li>
+          <li>· Top five news stories, brief</li>
         </ul>
       </section>
     </main>
   );
 }
 
-function btn(primary: boolean): React.CSSProperties {
+function btn(): React.CSSProperties {
   return {
-    padding: "10px 18px",
+    padding: "10px 20px",
     fontSize: 11,
     letterSpacing: "0.15em",
     textTransform: "uppercase",
     fontWeight: 600,
     border: "2px solid var(--ink)",
-    background: primary ? "var(--ink)" : "var(--paper)",
-    color: primary ? "var(--paper)" : "var(--ink)",
+    background: "var(--ink)",
+    color: "var(--paper)",
     fontFamily: "inherit",
   };
 }
@@ -237,7 +187,7 @@ function Banner({
   const colors = {
     success: { bg: "rgba(13,92,46,0.08)", border: "var(--green)" },
     error: { bg: "rgba(160,27,27,0.08)", border: "var(--red)" },
-    info: { bg: "rgba(26,22,18,0.04)", border: "var(--ink)" },
+    info: { bg: "var(--wash)", border: "var(--ink)" },
   }[kind];
   return (
     <div

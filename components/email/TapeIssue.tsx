@@ -6,11 +6,11 @@ import {
   Preview,
   Section,
   Text,
-  Font,
 } from "@react-email/components";
 import * as React from "react";
 import { num, pct, bp, direction, dateline, issueNumber } from "@/lib/utils/format";
 import { bySection, type IssueData } from "@/lib/email/load-issue";
+import { fonts, theme } from "@/lib/theme";
 
 /**
  * The Tape — daily issue template.
@@ -25,27 +25,26 @@ import { bySection, type IssueData } from "@/lib/email/load-issue";
  *   - Tables for layout (not flex/grid)
  *   - All styles inline via React Email's `style` props
  *   - No JS, no @import beyond <link> in <Head>
- *   - Web fonts gracefully degrade to system mono
+ *   - Times New Roman (system serif) throughout
  */
 
 const COLORS = {
-  ink: "#1a1612",
-  paper: "#f4f0e6",
-  rule: "#1a1612",
-  muted: "#6b6357",
-  red: "#a01b1b",
-  green: "#0d5c2e",
-  dot: "rgba(26,22,18,0.15)",
+  ink: theme.ink,
+  paper: theme.paper,
+  rule: theme.rule,
+  muted: theme.muted,
+  red: theme.red,
+  green: theme.green,
+  dot: theme.dot,
 };
 
 const FONTS = {
-  display: "'Old Standard TT', Georgia, serif",
-  body: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace",
+  display: fonts.serif,
+  body: fonts.serif,
 };
 
 interface Props {
   data: IssueData;
-  tier: "free" | "paid";
 }
 
 // ── Small primitives ─────────────────────────────────────────
@@ -155,7 +154,7 @@ const tdFirst: React.CSSProperties = {
 
 // ── The template ─────────────────────────────────────────────
 
-export function TapeIssue({ data, tier }: Props) {
+export function TapeIssue({ data }: Props) {
   const { issue, prices } = data;
   const indices = bySection(data, "equity_index", "us");
   const sectors = bySection(data, "sector", "spx");
@@ -170,28 +169,7 @@ export function TapeIssue({ data, tier }: Props) {
 
   return (
     <Html>
-      <Head>
-        <Font
-          fontFamily="Old Standard TT"
-          fallbackFontFamily="Georgia"
-          webFont={{
-            url: "https://fonts.gstatic.com/s/oldstandardtt/v20/MwQubh3o1vLImiwAVvYawgcf2eVurVC5RHdCZg.woff2",
-            format: "woff2",
-          }}
-          fontWeight={700}
-          fontStyle="normal"
-        />
-        <Font
-          fontFamily="JetBrains Mono"
-          fallbackFontFamily="monospace"
-          webFont={{
-            url: "https://fonts.gstatic.com/s/jetbrainsmono/v18/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPVmUsaaDhw.woff2",
-            format: "woff2",
-          }}
-          fontWeight={400}
-          fontStyle="normal"
-        />
-      </Head>
+      <Head />
       <Preview>{preview}</Preview>
 
       <Body
@@ -287,7 +265,7 @@ export function TapeIssue({ data, tier }: Props) {
                         textAlign: "center",
                         padding: "10px 6px",
                         borderRight:
-                          i < 5 ? `1px dotted rgba(26,22,18,0.3)` : "none",
+                          i < 5 ? `1px dotted ${theme.dotRule}` : "none",
                       }}
                     >
                       <div
@@ -556,63 +534,8 @@ export function TapeIssue({ data, tier }: Props) {
             </table>
           </Section>
 
-          {/* PAID-TIER GATE */}
-          {tier === "free" && (
-            <Section
-              style={{
-                textAlign: "center",
-                padding: "24px 16px",
-                margin: "32px 0",
-                border: `1px solid ${COLORS.ink}`,
-                backgroundColor: "rgba(26,22,18,0.03)",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: FONTS.display,
-                  fontStyle: "italic",
-                  fontSize: 14,
-                  color: COLORS.muted,
-                  margin: "0 0 8px 0",
-                }}
-              >
-                For the full edition —
-              </Text>
-              <Text
-                style={{
-                  fontFamily: FONTS.display,
-                  fontSize: 16,
-                  fontWeight: 700,
-                  margin: "0 0 12px 0",
-                }}
-              >
-                Earnings, the week ahead, and unusual options
-              </Text>
-              <a
-                href={`${process.env.NEXT_PUBLIC_SITE_URL}/subscribe?tier=paid`}
-                style={{
-                  display: "inline-block",
-                  padding: "8px 20px",
-                  border: `2px solid ${COLORS.ink}`,
-                  color: COLORS.ink,
-                  textDecoration: "none",
-                  fontFamily: FONTS.body,
-                  fontSize: 11,
-                  letterSpacing: "0.15em",
-                  textTransform: "uppercase",
-                  fontWeight: 600,
-                }}
-              >
-                Upgrade — $10/month
-              </a>
-            </Section>
-          )}
-
-          {/* PAID SECTIONS */}
-          {tier === "paid" && (
-            <>
-              {/* EARNINGS */}
-              {data.earnings.length > 0 && (
+          {/* EARNINGS */}
+          {data.earnings.length > 0 && (
                 <Section style={{ marginBottom: 32 }}>
                   <SectionHead title="Earnings" sub="After the bell" />
                   <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
@@ -690,7 +613,75 @@ export function TapeIssue({ data, tier }: Props) {
                   </table>
                 </Section>
               )}
-            </>
+
+          {/* TOP NEWS */}
+          {data.newsStories.length > 0 && (
+            <Section style={{ marginBottom: 32 }}>
+              <SectionHead title="Top Stories" sub="Brief" />
+              <table
+                width="100%"
+                cellPadding={0}
+                cellSpacing={0}
+                style={{ marginTop: 12, borderCollapse: "collapse" }}
+              >
+                <tbody>
+                  {data.newsStories.slice(0, 5).map((story, i) => (
+                    <tr key={story.id}>
+                      <td
+                        style={{
+                          verticalAlign: "top",
+                          width: 28,
+                          paddingTop: i === 0 ? 0 : 14,
+                          paddingRight: 10,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: COLORS.muted,
+                        }}
+                      >
+                        {i + 1}.
+                      </td>
+                      <td
+                        style={{
+                          verticalAlign: "top",
+                          paddingTop: i === 0 ? 0 : 14,
+                          paddingBottom: i < data.newsStories.length - 1 ? 14 : 0,
+                          borderBottom:
+                            i < Math.min(data.newsStories.length, 5) - 1
+                              ? `1px dotted ${theme.dotRule}`
+                              : "none",
+                        }}
+                      >
+                        <Text
+                          style={{
+                            margin: "0 0 4px 0",
+                            fontFamily: FONTS.display,
+                            fontSize: 14,
+                            fontWeight: 700,
+                            lineHeight: 1.35,
+                            color: COLORS.ink,
+                          }}
+                        >
+                          {story.headline}
+                        </Text>
+                        <Text
+                          style={{
+                            margin: 0,
+                            fontSize: 12,
+                            lineHeight: 1.5,
+                            color: COLORS.muted,
+                          }}
+                        >
+                          {story.brief}
+                          {story.source ? (
+                            <span style={{ fontStyle: "italic" }}> — {story.source}</span>
+                          ) : null}
+                        </Text>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Section>
           )}
 
           {/* FOOTER */}

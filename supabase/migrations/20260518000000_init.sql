@@ -8,6 +8,7 @@
 
 create extension if not exists "uuid-ossp";
 create extension if not exists "pgcrypto";
+create extension if not exists citext;
 
 -- ── ENUMS ────────────────────────────────────────────────────
 create type asset_class as enum (
@@ -161,8 +162,6 @@ create table subscribers (
   last_sent_at          timestamptz,
   created_at            timestamptz not null default now()
 );
-
-create extension if not exists citext;
 
 create index subscribers_status_idx on subscribers(status, plan);
 create index subscribers_confirmation_idx on subscribers(confirmation_token);

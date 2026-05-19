@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { createServiceClient } from "@/lib/db/client";
+import { createPublicServerClient } from "@/lib/db/client";
 import { dateline } from "@/lib/utils/format";
 
 export const revalidate = 300;
 
 async function getLatestIssue() {
-  const db = createServiceClient();
+  const db = createPublicServerClient();
   const { data } = await db
     .from("issues")
     .select("trade_date, lead_headline, lead_deck")
@@ -25,7 +25,6 @@ export default async function HomePage() {
         maxWidth: 720,
         margin: "0 auto",
         padding: "60px 32px",
-        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
       }}
     >
       {/* Masthead */}
@@ -40,7 +39,6 @@ export default async function HomePage() {
       >
         <h1
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontSize: 64,
             fontWeight: 700,
             lineHeight: 1,
@@ -51,7 +49,6 @@ export default async function HomePage() {
         </h1>
         <p
           style={{
-            fontFamily: "'Old Standard TT', serif",
             fontStyle: "italic",
             fontSize: 14,
             color: "var(--muted)",
@@ -102,7 +99,6 @@ export default async function HomePage() {
           </div>
           <h2
             style={{
-              fontFamily: "'Old Standard TT', serif",
               fontSize: 24,
               fontWeight: 700,
               lineHeight: 1.2,
@@ -118,7 +114,6 @@ export default async function HomePage() {
           {latest.lead_deck && (
             <p
               style={{
-                fontFamily: "'Old Standard TT', serif",
                 fontStyle: "italic",
                 fontSize: 14,
                 color: "var(--muted)",
@@ -174,9 +169,7 @@ export default async function HomePage() {
             letterSpacing: "0.05em",
           }}
         >
-          Free tier covers equities, rates, FX, commodities, and crypto.
-          <br />
-          Paid tier ($10/mo) adds earnings, the week ahead, and unusual options.
+          Free. Equities, rates, FX, commodities, crypto, earnings, and options.
         </p>
       </section>
 
@@ -193,6 +186,13 @@ export default async function HomePage() {
           lineHeight: 1.6,
         }}
       >
+        <Link
+          href="/preview?demo=1"
+          style={{ color: "var(--muted)", textDecoration: "underline" }}
+        >
+          SAMPLE ISSUE
+        </Link>
+        {"   ·   "}
         <Link
           href="/archive"
           style={{ color: "var(--muted)", textDecoration: "underline" }}

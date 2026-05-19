@@ -93,6 +93,15 @@ export interface EconRelease {
   country: string;
 }
 
+export interface NewsStory {
+  id: string;
+  trade_date: string;
+  sort_rank: number;
+  headline: string;
+  brief: string;
+  source: string | null;
+}
+
 export interface UnusualOption {
   id: string;
   trade_date: string;

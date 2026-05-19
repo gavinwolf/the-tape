@@ -6,8 +6,7 @@
  *   npm run render:today -- 2026-05-14
  *
  * Outputs:
- *   .tmp/issue-<date>-free.html
- *   .tmp/issue-<date>-paid.html
+ *   .tmp/issue-<date>.html
  */
 import "dotenv/config";
 import { render } from "@react-email/render";
@@ -32,14 +31,12 @@ async function main() {
   data.issue.lead_headline = lead.headline;
   data.issue.lead_deck = lead.deck;
 
-  const htmlFree = await render(TapeIssue({ data, tier: "free" }));
-  const htmlPaid = await render(TapeIssue({ data, tier: "paid" }));
+  const html = await render(TapeIssue({ data }));
 
   mkdirSync(".tmp", { recursive: true });
-  writeFileSync(resolve(`.tmp/issue-${tradeDate}-free.html`), htmlFree);
-  writeFileSync(resolve(`.tmp/issue-${tradeDate}-paid.html`), htmlPaid);
+  writeFileSync(resolve(`.tmp/issue-${tradeDate}.html`), html);
 
-  console.log(`  · Wrote .tmp/issue-${tradeDate}-{free,paid}.html\n`);
+  console.log(`  · Wrote .tmp/issue-${tradeDate}.html\n`);
 }
 
 main().catch((e) => {

@@ -1,10 +1,13 @@
 :root {
-  --ink: #1a1612;
-  --paper: #f4f0e6;
-  --paper-shadow: #e8e1cf;
-  --muted: #6b6357;
-  --red: #a01b1b;
+  --font-serif: "Times New Roman", Times, serif;
+  --ink: #1f1d1a;
+  --paper: #fafaf8;
+  --paper-shadow: #f2f1ed;
+  --muted: #6e6b64;
+  --red: #9a1f1f;
   --green: #0d5c2e;
+  --wash: rgba(31, 29, 26, 0.04);
+  --dot: rgba(31, 29, 26, 0.16);
 }
 
 * {
@@ -13,13 +16,13 @@
   padding: 0;
 }
 
-html {
-  background: #2a2620;
+html,
+body {
+  background: var(--paper);
 }
 
 body {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  background: var(--paper);
+  font-family: var(--font-serif);
   color: var(--ink);
   font-size: 13px;
   line-height: 1.4;
