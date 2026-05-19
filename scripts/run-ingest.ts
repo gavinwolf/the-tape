@@ -6,7 +6,7 @@
  *   npm run ingest:all              # most recent trading day
  *   npm run ingest:all -- 2026-05-14  # specific date
  */
-import "dotenv/config";
+import "./load-env";
 import { ingestEquities } from "../lib/providers/ingest-equities";
 import { ingestRates } from "../lib/providers/ingest-rates";
 import { ingestFx } from "../lib/providers/ingest-fx";

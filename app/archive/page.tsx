@@ -14,7 +14,7 @@ export default async function ArchivePage() {
     .limit(120);
 
   return (
-    <main style={{ maxWidth: 720, margin: "0 auto", padding: "60px 32px" }}>
+    <main className="page-main">
       <header
         style={{
           borderTop: "4px double var(--ink)",

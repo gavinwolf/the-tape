@@ -32,6 +32,7 @@ export default async function IssuePage({ params }: Params) {
 
   return (
     <div
+      className="issue-content"
       // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: issue.html_free }}
     />

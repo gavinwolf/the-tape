@@ -20,13 +20,7 @@ export default async function HomePage() {
   const latest = await getLatestIssue();
 
   return (
-    <main
-      style={{
-        maxWidth: 720,
-        margin: "0 auto",
-        padding: "60px 32px",
-      }}
-    >
+    <main className="page-main">
       {/* Masthead */}
       <header
         style={{
@@ -38,10 +32,8 @@ export default async function HomePage() {
         }}
       >
         <h1
+          className="masthead-title"
           style={{
-            fontSize: 64,
-            fontWeight: 700,
-            lineHeight: 1,
             marginBottom: 8,
           }}
         >
@@ -128,38 +120,14 @@ export default async function HomePage() {
 
       {/* Subscribe form */}
       <section style={{ margin: "48px 0", textAlign: "center" }}>
-        <form action="/subscribe" method="get">
+        <form action="/subscribe" method="get" className="subscribe-form">
           <input
             type="email"
             name="email"
             placeholder="you@example.com"
             required
-            style={{
-              padding: "10px 14px",
-              fontSize: 14,
-              fontFamily: "inherit",
-              border: "2px solid var(--ink)",
-              background: "var(--paper)",
-              color: "var(--ink)",
-              width: 280,
-              marginRight: 8,
-            }}
           />
-          <button
-            type="submit"
-            style={{
-              padding: "10px 20px",
-              fontSize: 11,
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-              fontWeight: 600,
-              border: "2px solid var(--ink)",
-              background: "var(--ink)",
-              color: "var(--paper)",
-            }}
-          >
-            Subscribe
-          </button>
+          <button type="submit">Subscribe</button>
         </form>
         <p
           style={{

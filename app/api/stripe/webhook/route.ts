@@ -12,7 +12,7 @@ export const runtime = "nodejs";
  *   - customer.subscription.deleted → downgrade to free
  */
 export async function POST(req: NextRequest) {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2024-09-30.acacia" });
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2024-06-20" });
   const sig = req.headers.get("stripe-signature");
   const body = await req.text();
 

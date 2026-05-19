@@ -34,26 +34,14 @@ export default async function PreviewPage({ searchParams }: Props) {
 
   return (
     <>
-      <nav
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 10,
-          background: "var(--paper)",
-          borderBottom: "1px solid var(--ink)",
-          padding: "10px 16px",
-          fontSize: 11,
-          display: "flex",
-          gap: 16,
-          alignItems: "center",
-        }}
-      >
+      <nav className="preview-nav">
         <Link href="/" style={{ color: "var(--muted)" }}>
           ← Home
         </Link>
         <span style={{ color: "var(--muted)" }}>Sample issue · {tradeDate}</span>
       </nav>
       <div
+        className="issue-content"
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: html }}
       />

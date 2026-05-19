@@ -27,6 +27,7 @@ body {
   font-size: 13px;
   line-height: 1.4;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 a {
@@ -36,4 +37,128 @@ a {
 button {
   font: inherit;
   cursor: pointer;
+}
+
+/* ── Marketing pages ───────────────────────────────────────── */
+.page-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 60px 32px;
+}
+
+.masthead-title {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.subscribe-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: stretch;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.subscribe-form input[type="email"] {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.subscribe-form button,
+.subscribe-form [type="submit"] {
+  flex: 0 0 auto;
+  padding: 10px 20px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: inherit;
+}
+
+.preview-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  padding: 10px 16px;
+  font-size: 11px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ── Rendered issue HTML (preview + permalink) ─────────────── */
+.issue-content {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.issue-content table {
+  max-width: 100%;
+}
+
+.issue-content .tape-table-scroll {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 4px;
+}
+
+.issue-content .tape-index-scroll {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 24px;
+}
+
+.issue-content .tape-index-strip {
+  min-width: 520px;
+}
+
+.issue-content .tape-data-table {
+  min-width: 280px;
+}
+
+@media (max-width: 520px) {
+  .page-main {
+    padding: 36px 18px;
+  }
+
+  .masthead-title {
+    font-size: 40px;
+  }
+
+  .subscribe-form {
+    flex-direction: column;
+    max-width: 100%;
+  }
+
+  .subscribe-form input[type="email"],
+  .subscribe-form button,
+  .subscribe-form [type="submit"] {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .preview-nav {
+    padding: 10px 12px;
+    gap: 10px;
+  }
 }

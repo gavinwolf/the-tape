@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const { email, interval } = (await req.json()) as { email: string; interval: "monthly" | "annual" };
   if (!email) return NextResponse.json({ error: "email required" }, { status: 400 });
 
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2024-09-30.acacia" });
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2024-06-20" });
   const db = createServiceClient();
 
   // Look up or create subscriber

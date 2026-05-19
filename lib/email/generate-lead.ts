@@ -84,6 +84,10 @@ export async function generateLead(tradeDate: string): Promise<{
     throw new Error(`No prices for ${tradeDate}`);
   }
 
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return fallbackLead(tradeDate, prices);
+  }
+
   const lines = prices.map((p) => {
     const name = p.instruments.display_name;
     const chg = p.change_pct != null ? p.change_pct.toFixed(2) : "n/a";
@@ -104,4 +108,19 @@ Write the lead for today's edition. Return only the JSON object, no preamble.`;
   const parsed = JSON.parse(cleaned) as { kicker: string; headline: string; deck: string };
 
   return parsed;
+}
+
+function fallbackLead(
+  tradeDate: string,
+  prices: (Price & { instruments: Pick<Instrument, "display_name" | "asset_class"> })[]
+): { kicker: string; headline: string; deck: string } {
+  const spx = prices.find((p) => p.symbol === "SPX");
+  const chg = spx?.change_pct;
+  const dir =
+    chg == null ? "Mixed Session" : chg >= 0 ? "Stocks Advance" : "Stocks Retreat";
+  return {
+    kicker: "— The Close —",
+    headline: `${dir} Into the Close of ${tradeDate}`,
+    deck: "Lead headline placeholder — set ANTHROPIC_API_KEY for generated copy.",
+  };
 }

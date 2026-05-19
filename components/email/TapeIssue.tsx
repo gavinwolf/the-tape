@@ -109,6 +109,22 @@ function SectionHead({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
+function ScrollTable({ children }: { children: React.ReactNode }) {
+  return (
+    <Section className="tape-table-scroll">
+      <table
+        className="tape-data-table"
+        width="100%"
+        cellPadding={0}
+        cellSpacing={0}
+        style={{ marginTop: 8 }}
+      >
+        {children}
+      </table>
+    </Section>
+  );
+}
+
 function Ornament() {
   return (
     <div
@@ -152,6 +168,22 @@ const tdFirst: React.CSSProperties = {
   fontWeight: 500,
 };
 
+/** Applied when issue HTML is viewed on the web (preview / permalink). */
+const ISSUE_WEB_CSS = `
+.tape-table-scroll { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tape-index-scroll { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 24px; }
+.tape-index-strip { min-width: 520px; }
+.tape-data-table { min-width: 280px; }
+@media only screen and (max-width: 520px) {
+  .tape-container { padding: 20px 14px 40px !important; }
+  .tape-masthead { font-size: 34px !important; }
+  .tape-lead { font-size: 20px !important; line-height: 1.25 !important; }
+  .tape-index-strip td { padding: 8px 4px !important; }
+  .tape-idx-label { font-size: 8px !important; }
+  .tape-idx-val { font-size: 13px !important; }
+}
+`;
+
 // ── The template ─────────────────────────────────────────────
 
 export function TapeIssue({ data }: Props) {
@@ -169,7 +201,9 @@ export function TapeIssue({ data }: Props) {
 
   return (
     <Html>
-      <Head />
+      <Head>
+        <style dangerouslySetInnerHTML={{ __html: ISSUE_WEB_CSS }} />
+      </Head>
       <Preview>{preview}</Preview>
 
       <Body
@@ -184,6 +218,7 @@ export function TapeIssue({ data }: Props) {
         }}
       >
         <Container
+          className="tape-container"
           style={{
             maxWidth: 720,
             margin: "0 auto",
@@ -202,6 +237,7 @@ export function TapeIssue({ data }: Props) {
             }}
           >
             <Text
+              className="tape-masthead"
               style={{
                 fontFamily: FONTS.display,
                 fontSize: 48,
@@ -241,14 +277,15 @@ export function TapeIssue({ data }: Props) {
           </Section>
 
           {/* INDEX STRIP */}
+          <Section className="tape-index-scroll">
           <table
+            className="tape-index-strip"
             width="100%"
             cellPadding={0}
             cellSpacing={0}
             style={{
               borderTop: `1px solid ${COLORS.ink}`,
               borderBottom: `1px solid ${COLORS.ink}`,
-              marginBottom: 24,
             }}
           >
             <tbody>
@@ -269,6 +306,7 @@ export function TapeIssue({ data }: Props) {
                       }}
                     >
                       <div
+                        className="tape-idx-label"
                         style={{
                           fontSize: 9,
                           textTransform: "uppercase",
@@ -280,6 +318,7 @@ export function TapeIssue({ data }: Props) {
                         {inst.display_name}
                       </div>
                       <div
+                        className="tape-idx-val"
                         style={{
                           fontFamily: FONTS.display,
                           fontSize: 16,
@@ -299,6 +338,7 @@ export function TapeIssue({ data }: Props) {
               </tr>
             </tbody>
           </table>
+          </Section>
 
           {/* LEAD */}
           {issue.lead_headline && (
@@ -324,6 +364,7 @@ export function TapeIssue({ data }: Props) {
                 {issue.lead_kicker ?? "— The Close —"}
               </Text>
               <Text
+                className="tape-lead"
                 style={{
                   fontFamily: FONTS.display,
                   fontSize: 26,
@@ -354,7 +395,7 @@ export function TapeIssue({ data }: Props) {
           {/* US EQUITIES */}
           <Section style={{ marginBottom: 32 }}>
             <SectionHead title="U.S. Equities" sub="Close · NYSE / Nasdaq" />
-            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+            <ScrollTable>
               <thead>
                 <tr>
                   <th style={thFirst}>Index</th>
@@ -381,12 +422,12 @@ export function TapeIssue({ data }: Props) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
 
             <Ornament />
 
             <SectionHead title="Sectors" sub="S&P 500" />
-            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+            <ScrollTable>
               <thead>
                 <tr>
                   <th style={thFirst}>Sector</th>
@@ -411,13 +452,13 @@ export function TapeIssue({ data }: Props) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
           </Section>
 
           {/* RATES */}
           <Section style={{ marginBottom: 32 }}>
             <SectionHead title="Rates &amp; Credit" sub="Treasuries · Curve" />
-            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+            <ScrollTable>
               <thead>
                 <tr>
                   <th style={thFirst}>Tenor</th>
@@ -444,13 +485,13 @@ export function TapeIssue({ data }: Props) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
           </Section>
 
           {/* FX & COMMODITIES */}
           <Section style={{ marginBottom: 32 }}>
             <SectionHead title="Currencies &amp; Commodities" sub="Spot" />
-            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+            <ScrollTable>
               <thead>
                 <tr>
                   <th style={thFirst}>FX</th>
@@ -473,11 +514,11 @@ export function TapeIssue({ data }: Props) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
 
             <Ornament />
 
-            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+            <ScrollTable>
               <thead>
                 <tr>
                   <th style={thFirst}>Commodity</th>
@@ -500,13 +541,13 @@ export function TapeIssue({ data }: Props) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
           </Section>
 
           {/* CRYPTO */}
           <Section style={{ marginBottom: 32 }}>
             <SectionHead title="Digital Assets" sub="24h close · UTC" />
-            <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+            <ScrollTable>
               <thead>
                 <tr>
                   <th style={thFirst}>Asset</th>
@@ -531,14 +572,14 @@ export function TapeIssue({ data }: Props) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
           </Section>
 
           {/* EARNINGS */}
           {data.earnings.length > 0 && (
                 <Section style={{ marginBottom: 32 }}>
                   <SectionHead title="Earnings" sub="After the bell" />
-                  <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+                  <ScrollTable>
                     <thead>
                       <tr>
                         <th style={thFirst}>Co.</th>
@@ -563,7 +604,7 @@ export function TapeIssue({ data }: Props) {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </ScrollTable>
                 </Section>
               )}
 
@@ -571,7 +612,7 @@ export function TapeIssue({ data }: Props) {
               {data.unusualOptions.length > 0 && (
                 <Section style={{ marginBottom: 32 }}>
                   <SectionHead title="Unusual Activity" sub="Options · Vol vs OI" />
-                  <table width="100%" cellPadding={0} cellSpacing={0} style={{ marginTop: 8 }}>
+                  <ScrollTable>
                     <thead>
                       <tr>
                         <th style={thFirst}>Underlying</th>
@@ -610,7 +651,7 @@ export function TapeIssue({ data }: Props) {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </ScrollTable>
                 </Section>
               )}
 

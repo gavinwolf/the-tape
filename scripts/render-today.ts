@@ -8,11 +8,12 @@
  * Outputs:
  *   .tmp/issue-<date>.html
  */
-import "dotenv/config";
+import "./load-env";
 import { render } from "@react-email/render";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadIssue } from "../lib/email/load-issue";
+import { buildDemoIssue } from "../lib/email/demo-issue";
 import { generateLead } from "../lib/email/generate-lead";
 import { TapeIssue } from "../components/email/TapeIssue";
 import { priorTradingDay } from "../lib/utils/calendar";
@@ -22,11 +23,23 @@ async function main() {
   const tradeDate = arg ?? priorTradingDay();
   console.log(`\n→ Rendering ${tradeDate}\n`);
 
-  const lead = await generateLead(tradeDate);
-  console.log(`  · Headline: "${lead.headline}"`);
+  let data = await loadIssue(tradeDate);
+  if (!data) {
+    console.log("  · No DB issue data — using demo bundle");
+    data = buildDemoIssue(tradeDate);
+  }
 
-  const data = await loadIssue(tradeDate);
-  if (!data) throw new Error("No issue data");
+  let lead: { kicker: string; headline: string; deck: string };
+  try {
+    lead = await generateLead(tradeDate);
+  } catch {
+    lead = {
+      kicker: "— The Close —",
+      headline: data.issue.lead_headline ?? `The Tape · ${tradeDate}`,
+      deck: data.issue.lead_deck ?? "",
+    };
+  }
+  console.log(`  · Headline: "${lead.headline}"`);
   data.issue.lead_kicker = lead.kicker;
   data.issue.lead_headline = lead.headline;
   data.issue.lead_deck = lead.deck;
