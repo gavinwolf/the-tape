@@ -71,7 +71,7 @@ export default function SubscribeForm() {
 
       {status === "confirmed" && (
         <Banner kind="success">
-          You're confirmed. The next issue arrives at 5am Eastern.
+          You&apos;re confirmed. The next issue arrives at 5am Eastern.
         </Banner>
       )}
       {status === "invalid" && (
@@ -131,7 +131,7 @@ export default function SubscribeForm() {
             marginBottom: 12,
           }}
         >
-          What's in each issue
+          What&apos;s in each issue
         </h3>
         <ul
           style={{

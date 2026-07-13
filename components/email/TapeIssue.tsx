@@ -257,7 +257,7 @@ export function TapeIssue({ data }: Props) {
                 margin: 0,
               }}
             >
-              A daily ledger of the world's prices &amp; what moved them
+              A daily ledger of the world&apos;s prices &amp; what moved them
             </Text>
             <Text
               style={{
@@ -750,7 +750,7 @@ export function TapeIssue({ data }: Props) {
               — The Tape —
             </Text>
             <Text style={{ margin: 0, fontSize: 10, color: COLORS.muted }}>
-              Compiled at half-past four · Delivered at five o'clock Eastern
+              Compiled at half-past four · Delivered at five o&apos;clock Eastern
               <br />
               Sources: exchange settle, FRED, ICE, CoinGecko, Polygon
               <br />
