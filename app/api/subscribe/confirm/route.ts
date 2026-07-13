@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/subscribe?status=invalid", req.url));
   }
 
-  const db = createPublicServerClient();
+  const db = await createPublicServerClient();
   const { data: ok, error } = await db.rpc("confirm_subscription", {
     p_token: token,
   });

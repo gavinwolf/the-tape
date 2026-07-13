@@ -15,7 +15,7 @@ interface Params {
  * Serves the rendered issue HTML from the issues row.
  */
 export default async function IssuePage({ params }: Params) {
-  const db = createPublicServerClient();
+  const db = await createPublicServerClient();
   const { data: issue } = await db
     .from("issues")
     .select("html_free, status, trade_date")
@@ -33,14 +33,13 @@ export default async function IssuePage({ params }: Params) {
   return (
     <div
       className="issue-content"
-      // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: issue.html_free }}
     />
   );
 }
 
 export async function generateMetadata({ params }: Params) {
-  const db = createPublicServerClient();
+  const db = await createPublicServerClient();
   const { data: issue } = await db
     .from("issues")
     .select("lead_headline, lead_deck, trade_date")
