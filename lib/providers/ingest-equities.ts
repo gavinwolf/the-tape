@@ -101,10 +101,8 @@ export async function ingestEquities(tradeDate: string) {
   // step reads from there. (Keeps query count down.)
   await db.from("issues").upsert({
     trade_date: tradeDate,
-    // we store the movers in a side table or here; for simplicity:
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     status: "pending",
-  } as any);
+  } as Record<string, unknown>);
 
   console.log(`[equities] ${tradeDate}: ${advancers} adv / ${decliners} dec, ${all.length} symbols`);
 }

@@ -46,20 +46,20 @@ export default async function HomePage() {
             color: "var(--muted)",
           }}
         >
-          A daily ledger of the world's prices &amp; what moved them
+          A daily ledger of the world&apos;s prices &amp; what moved them
         </p>
       </header>
 
       {/* The pitch */}
       <section style={{ marginBottom: 48, lineHeight: 1.7 }}>
         <p style={{ marginBottom: 16 }}>
-          One email. Every weekday at 5:00am Eastern. The prior session's close,
+          One email. Every weekday at 5:00am Eastern. The prior session&apos;s close,
           set in newspaper type — equities, the Treasury curve, FX, commodities,
           crypto, earnings, and the week ahead.
         </p>
         <p style={{ marginBottom: 16 }}>
-          No charts that won't load in email. No autoplay video. No "TOP 10
-          STOCKS." Just the tape, rendered with care.
+          No charts that won&apos;t load in email. No autoplay video. No &quot;TOP 10
+          STOCKS.&quot; Just the tape, rendered with care.
         </p>
         <p style={{ color: "var(--muted)", fontStyle: "italic" }}>
           Like the sports page you used to read, for the part of the paper that
