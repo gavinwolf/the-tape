@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     }
 
     const email = parsed.data.email.toLowerCase().trim();
-    const db = createPublicServerClient();
+    const db = await createPublicServerClient();
 
     const { data, error } = await db.rpc("request_subscription", {
       p_email: email,

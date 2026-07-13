@@ -5,7 +5,7 @@ import { dateline } from "@/lib/utils/format";
 export const revalidate = 300;
 
 async function getLatestIssue() {
-  const db = createPublicServerClient();
+  const db = await createPublicServerClient();
   const { data } = await db
     .from("issues")
     .select("trade_date, lead_headline, lead_deck")

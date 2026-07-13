@@ -5,7 +5,7 @@ import { dateline } from "@/lib/utils/format";
 export const revalidate = 3600;
 
 export default async function ArchivePage() {
-  const db = createPublicServerClient();
+  const db = await createPublicServerClient();
   const { data: issues } = await db
     .from("issues")
     .select("trade_date, lead_headline, lead_deck")
