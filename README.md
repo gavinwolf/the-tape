@@ -2,7 +2,9 @@
 
 > A daily ledger of the world's prices &amp; what moved them.
 
-Newspaper-style markets digest delivered every weekday at 5:00am Eastern. Equities, rates, FX, commodities, crypto, earnings, and unusual options — set in real typography, with no chatter.
+**Status: prototype.** The code for daily email delivery and paid plans is here, but neither is switched on.
+
+A newspaper-style markets digest, designed to go out every weekday at 5:00am Eastern. Equities, rates, FX, commodities, crypto, earnings, and unusual options — set in real typography, with no chatter.
 
 Inspired by [boxscore.email](https://boxscore.email)'s treatment of baseball — but for markets.
 
@@ -182,11 +184,3 @@ These are guardrails for any future contributor:
 ## License
 
 MIT. Use as you'd like.
-
-## Notes for future me
-
-- **Watchlist personalization.** Schema already supports it (`subscribers.watchlist: text[]`). The render step would substitute *your* tickers into the movers table. Best paid-tier hook.
-- **Sponsor slot.** One italicized line above the footer. Sell it directly, not programmatic.
-- **PDF export.** Each issue → an A4 PDF download. Use Puppeteer against the permalink page; the typography is already designed for print.
-- **Backfill.** Once Polygon and FRED histories are available, we can backfill arbitrary past dates by passing them to the ingest scripts.
-- **Holiday calendar.** Update `lib/utils/calendar.ts` annually each fall when NYSE publishes the next year's schedule.
