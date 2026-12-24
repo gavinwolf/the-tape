@@ -28,7 +28,7 @@ export function createServiceClient() {
  * Anonymous server client for public route handlers (subscribe, etc).
  * Honors RLS.
  */
-export function createPublicServerClient() {
+export async function createPublicServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
@@ -38,7 +38,7 @@ export function createPublicServerClient() {
     ].filter(Boolean);
     throw new Error(`Missing env: ${missing.join(", ")} (set in .env.local)`);
   }
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   return createServerClient(url, key,
     {
       cookies: {

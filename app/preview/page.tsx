@@ -16,7 +16,7 @@ export default async function PreviewPage({ searchParams }: Props) {
   const tradeDate = searchParams.date ?? priorTradingDay();
 
   if (!useDemo) {
-    const db = createPublicServerClient();
+    const db = await createPublicServerClient();
     const { data: published } = await db
       .from("issues")
       .select("trade_date, html_free, status")
@@ -42,7 +42,6 @@ export default async function PreviewPage({ searchParams }: Props) {
       </nav>
       <div
         className="issue-content"
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </>
